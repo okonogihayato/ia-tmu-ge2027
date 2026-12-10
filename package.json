@@ -9,7 +9,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "sample": "node scripts/make-sample.mjs",
+    "import-works": "node scripts/import-csv.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13"

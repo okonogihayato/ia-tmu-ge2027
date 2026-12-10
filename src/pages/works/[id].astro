@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { url } from '../../lib/url';
+import { getWorks } from '../../lib/works';
+
+// 作品ごとに1ページ自動生成する(URL は /works/展示番号/)
+export async function getStaticPaths() {
+  const works = await getWorks();
+  return works.map((work, i) => ({
+    params: { id: work.id },
+    props: { work, prev: works[i - 1], next: works[i + 1] },
+  }));
+}
+
+const { work, prev, next } = Astro.props;
+const { title, studio, genre, description } = work.data;
+---
+
+<BaseLayout title={title}>
+  <p><a href={url('works/')}>← 作品一覧</a></p>
+
+  <div class="thumb">{work.data.image ? '画像(取り込み処理は後で実装)' : 'No image'}</div>
+
+  <p class="no">展示番号 {work.id}</p>
+  <h1>{title}</h1>
+  <dl>
+    <dt>スタジオ</dt><dd>{studio || '—'}</dd>
+    <dt>ジャンル</dt><dd>{genre || '—'}</dd>
+  </dl>
+  <p class="description">{description}</p>
+
+  <nav class="pager">
+    {prev ? <a href={url(`works/${prev.id}/`)}>← {prev.data.title}</a> : <span />}
+    {next && <a href={url(`works/${next.id}/`)}>{next.data.title} →</a>}
+  </nav>
+</BaseLayout>
+
+<style>
+  .thumb { aspect-ratio: 16 / 9; background: #eee; display: grid; place-items: center; color: #888; }
+  .no { color: #666; margin-bottom: 0; }
+  h1 { margin-top: 0; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; }
+  dd { margin: 0; }
+  .description { white-space: pre-wrap; }
+  .pager { display: flex; justify-content: space-between; margin-top: 48px; }
+</style>

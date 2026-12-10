@@ -1,0 +1,38 @@
+---
+// 全ページ共通の枠。デザインが届いたらヘッダー・フッターをここに作る
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+const siteName = '卒業・修了制作研究展 2027';
+---
+
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${siteName}` : siteName}</title>
+  </head>
+  <body>
+    <header>
+      <a href={url()}>{siteName}</a>
+      <nav><a href={url('works/')}>作品一覧</a></nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <small>&copy; 2027</small>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  /* 仮のスタイル。デザインが届いたら差し替える */
+  body { font-family: system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 1100px; line-height: 1.7; }
+  header { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #ccc; margin-bottom: 24px; }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #ccc; }
+  img { max-width: 100%; height: auto; }
+</style>

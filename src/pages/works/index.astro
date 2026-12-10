@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { url } from '../../lib/url';
+import { getWorks } from '../../lib/works';
+import { GENRES } from '../../config/works.mjs';
+
+const works = await getWorks();
+
+// 実データに出てくるジャンルのうち、設定にないものも末尾に足す
+const used = new Set(works.map((w) => w.data.genre).filter(Boolean));
+const genres = [...GENRES.filter((g) => used.has(g)), ...[...used].filter((g) => !GENRES.includes(g))];
+---
+
+<BaseLayout title="作品一覧">
+  <h1>作品一覧</h1>
+
+  <div class="filter" role="group" aria-label="ジャンルで絞り込む">
+    <button type="button" data-filter="" aria-pressed="true">すべて</button>
+    {genres.map((g) => <button type="button" data-filter={g} aria-pressed="false">{g}</button>)}
+  </div>
+
+  <ul class="works">
+    {
+      works.map((work) => (
+        <li data-genre={work.data.genre}>
+          <a href={url(`works/${work.id}/`)}>
+            <div class="thumb">{work.data.image ? '画像' : 'No image'}</div>
+            <p class="no">{work.id}</p>
+            <h2>{work.data.title}</h2>
+            <p class="meta">{work.data.studio} / {work.data.genre}</p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</BaseLayout>
+
+<script>
+  // ジャンル絞り込み(JSが無効でも全作品は表示される)
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLLIElement>('.works li');
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const genre = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      items.forEach((li) => {
+        li.hidden = !!genre && li.dataset.genre !== genre;
+      });
+    });
+  });
+</script>
+
+<style>
+  .filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  .filter button[aria-pressed='true'] { font-weight: bold; }
+  .works { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px; }
+  .works a { color: inherit; text-decoration: none; display: block; }
+  .thumb { aspect-ratio: 4 / 3; background: #eee; display: grid; place-items: center; color: #888; }
+  .works h2 { font-size: 1rem; margin: 4px 0; }
+  .no, .meta { font-size: 0.85rem; color: #666; margin: 0; }
+</style>
